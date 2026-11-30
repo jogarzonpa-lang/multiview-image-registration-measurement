@@ -1,50 +1,50 @@
-# Registro de imágenes multivista y medición de objetos reales mediante homografías
+# Multi-view Image Registration and Real-World Object Measurement with Homographies
 
-Pipeline de visión por computador que alinea varias fotografías de una misma escena, tomadas desde distintos ángulos, en un único plano de referencia, y que a partir de él mide objetos reales en centímetros.
+A computer-vision pipeline that aligns several photos of the same scene, taken from different viewpoints, into a single reference plane and uses it to measure real objects in centimeters.
 
 ---
 
-## Pregunta de investigación
+## Research question
 
-¿Se pueden medir con precisión objetos del mundo real a partir de varias fotografías no calibradas de una escena, usando correspondencias de características y una sola referencia de tamaño conocido?
+Can real-world objects be measured accurately from several uncalibrated photos of a scene, using feature correspondences and a single reference of known size?
 
-## Metodología
+## Methodology
 
-1. **Detección de características**: SIFT, con ORB como alternativa, y filtrado de keypoints por respuesta y estabilidad.
-2. **Emparejamiento**: FLANN / BFMatcher con *ratio test* de Lowe (0.75) y filtrado geométrico robusto con **RANSAC**.
-3. **Estimación de transformaciones**: homografías proyectivas entre vistas y su composición para fusionar N imágenes.
-4. **Fusión (blending)**: remapeo de todas las vistas a un lienzo común, conservando la resolución necesaria para medir.
-5. **Calibración métrica**: factor píxel → centímetro obtenido de un objeto de referencia (un cuadro de 117 cm de ancho) y medición de otros objetos de la escena.
-6. **Validación con datos sintéticos**: imágenes con transformaciones conocidas (*ground truth*) para cuantificar el error angular, de traslación y de escala del pipeline.
+1. **Feature detection**: SIFT, with ORB as a fallback, and keypoint filtering by response and stability.
+2. **Matching**: FLANN / BFMatcher with Lowe's ratio test (0.75) and robust geometric filtering with **RANSAC**.
+3. **Transformation estimation**: projective homographies between views, composed to fuse N images.
+4. **Blending**: all views are warped onto a common canvas, keeping enough resolution for measurement.
+5. **Metric calibration**: a pixel → centimeter factor derived from a reference object (a 117 cm-wide painting), then used to measure other objects in the scene.
+6. **Synthetic validation**: images with known transformations (ground truth) to quantify the pipeline's rotation, translation and scale errors.
 
-## Resultados
+## Results
 
-- Panorama registrado de tres vistas reales de un comedor (`results/figures/panorama_registered_complete.png`).
-- Medidas de los objetos de la escena superpuestas a la imagen (`results/figures/measurements_overlay.png`) y exportadas a `results/measurements/measurements.json`.
-- Validación cuantitativa frente al *ground truth* sintético en `data/synthetic/`.
+- Registered panorama of three real views of a dining room (`results/figures/panorama_registered_complete.png`).
+- Object measurements overlaid on the image (`results/figures/measurements_overlay.png`) and exported to `results/measurements/measurements.json`.
+- Quantitative validation against the synthetic ground truth in `data/synthetic/`.
 
-El reporte visual completo está en [`index.html`](index.html).
+See the full visual report (in Spanish) at [`index.html`](https://jogarzonpa-lang.github.io/multiview-image-registration-measurement/).
 
-## Estructura
+## Project structure
 
 ```
 ├── notebooks/
-│   ├── 01_exploratory_analysis_enhanced.ipynb   # exploración y selección de puntos
-│   ├── 02_synthetic_validation.ipynb            # validación con ground truth
-│   └── 03_main_pipeline.ipynb                   # detección → matching → registro → medición
+│   ├── 01_exploratory_analysis_enhanced.ipynb   # exploration and point selection
+│   ├── 02_synthetic_validation.ipynb            # validation against ground truth
+│   └── 03_main_pipeline.ipynb                   # detection → matching → registration → measurement
 ├── src/
 │   ├── feature_detection.py
 │   ├── matching.py
 │   ├── registration.py
 │   ├── measurement.py
 │   └── utils.py
-├── data/          # imágenes originales y dataset sintético
-├── results/       # figuras y mediciones (JSON/CSV)
-├── index.html     # reporte web
+├── data/          # original images and synthetic dataset
+├── results/       # figures and measurements (JSON/CSV)
+├── index.html     # web report
 └── requirements.txt
 ```
 
-## Uso
+## Usage
 
 ```powershell
 python -m venv venv
@@ -68,17 +68,17 @@ scale = calibrate_scale(merged, ref_points, real_length_cm=117.0)
 measures = measure_objects(merged, object_points, px_to_cm=scale)
 ```
 
-## Limitaciones y trabajo futuro
+## Limitations and future work
 
-- Las medidas son fiables solo cerca del plano de referencia. Fuera de él haría falta una reconstrucción 3D.
-- Con cambios fuertes de iluminación conviene preprocesar las imágenes (CLAHE o *histogram matching*) antes del emparejamiento.
-- Queda pendiente agregar pruebas unitarias automáticas (número mínimo de keypoints y matches, y umbrales de error sobre los datos sintéticos).
+- Measurements are only reliable close to the reference plane. Beyond it, a 3D reconstruction would be needed.
+- Under strong lighting changes, images should be preprocessed (CLAHE or histogram matching) before matching.
+- Automated unit tests are still to be added (minimum keypoints and matches, and error thresholds on the synthetic data).
 
-**Tecnologías:** Python · OpenCV · NumPy · Matplotlib · Jupyter
+**Tech stack:** Python · OpenCV · NumPy · Matplotlib · Jupyter
 
 ---
 
-### Autoría
+### Authorship
 
-Proyecto desarrollado en equipo en la Universidad Nacional de Colombia, Sede Medellín, por **Jose Sebastián Garzón Parra**, Santiago Betancur Montoya, Reinaldo David López Narváez y Mónica Paola Vargas Tirado.
-**Mi aporte principal:** el registro de las imágenes reales, el *blending* y la calibración métrica.
+Team project developed at Universidad Nacional de Colombia (Medellín) by **José Sebastián Garzón Parra**, Santiago Betancur Montoya, Reinaldo David López Narváez and Mónica Paola Vargas Tirado.
+**My main contribution:** registration of the real images, blending and metric calibration.
